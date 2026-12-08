@@ -1,0 +1,87 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+rm -rf /home/ec2-user/thirdPartyVendor/analytics/visuals/* /home/ec2-user/thirdPartyVendor/analytics/raw-data/*
+
+curl -H "Content-Type: application/json" http://127.0.0.1:8089/analytics
+
+
+Analytics we are going to capture:
+
+ - Buy/sell count --> toggle between bar and pie charts
+ - Buy/sell volume --> toggle between bar and pie charts
+ - Trade volume by day of the month (Bar chart that only accounts for total volume, but bar will be made of buy(greea) and sell(red))
+ - Trade volume by open market hour () (Bar chart that only accounts for total volume, but bar will be made of buy(greea) and sell(red))
+ - Open market vs After hours/pre-market trading volume
+ - k most traded assets
+
+
+
+MAY NEED TO REVISIT VOLUME BY 30 MINUTE INTERVAL
+- Is it useful to highlight this over a month --> More useful to show day per day
+
+
+Plan: 
+
+ - Finalize basic analytics - done
+ - API send basic payload to frontend - done
+ - Implement basic frontend - done
+ - Implement custom job - done
+ - Clean up:
+      - Date validation check for custom job - done
+      - Clean up queries --> inclusivity and same day - done
+ - Implement non-blocking scheduling of some variety - done
+ - Implement non-blocking strategy with frontend - done
+ - Clean up 2:
+      - Cleaning up queries
+          - Not all columns needed - done
+          - Correct joins with trade and orders tables --> data leakage - done
+      - Clean up frontend
+          - Small details like order vs trade - done
+          - Display current month on default analytics job - done
+ - Clean up Auth:
+      - Ensure that session times are properly handled, currently there is no refresh --> Merge adams changes then shoudl work
+      - Ensure that API also validates role - done
+ - Add side metric to top k --> Buy and sell - done
+     - Triple toggle button:
+          - total - done
+          - buy - done
+          - sell - done
+          - need to account for empty on UI - done
+ - Clean up fronend
+      - Displaying 14 market intervals
+      - Custom job should be reactive to screen changes
+
+
+
+
+Stuff to do:
+
+- Optimize queries: - done
+     - Only get and join data we need, don't need to fetch everything - done
+
+- Only replicate necessary data for analytics job --> Currently replicating entire schema - done
+     - In replica lets say I create a new single table db with only 5 columns that I need: - done
+          - Query changes to SELECT * FROM table WHERE date >= ... AND date < ...; - done
+
+- Add indexes to replica DB to improve query performance, since same query running every time - done
+
+- Update API to check for analytst role instead of admin role - done w Jack's PR
+
+- Add a feature to download analytics report: - done
+     - Will be a button on the custom analytics job page - done
+     - Ideally download an HTMl file taht captures the integrity of the frontend - done
+
+- Clean up frontend and make it not look like shit - done
+
+- Clean up everything and ensure that it is production ready
+
+- Form on custom analytics job needs to be reactive to screen change - done
+
+
+
+
+
+
+
+UPDATE users
+SET role = 'ANALYST'
+WHERE user_id = 4;

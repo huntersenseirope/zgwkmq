@@ -1,0 +1,471 @@
+.holdings-card{
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    margin: 0;
+    border-radius: var(--radius-surface);
+    box-shadow: var(--shadow-surface);
+    overflow: hidden;
+
+    @media (max-width: 1024px) {
+        border: none;
+        background: transparent;
+        box-shadow: none;
+    }
+}
+
+.card-header {
+    padding: 1rem 1.5rem;
+    background:#ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+
+    @media (max-width: 1024px) {
+        border-radius: 12px;
+        border: 1.1px solid #e5e7eb;
+        border-bottom: none;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+    }
+}
+
+.card-header h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.card-header label {
+    font-weight: 500;
+    color: #374151;
+    font-size: 0.95rem;
+
+    @media (max-width: 1024px) {
+        font-size: 0.85rem;
+    }
+}
+
+.card-header select {
+    padding: 0.5rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: 'Source Sans 3', sans-serif;
+    background: #ffffff;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+
+    &:hover {
+        border-color: #9ca3af;
+    }
+
+    &:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    @media (max-width: 1024px) {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.5rem;
+    }
+}
+
+.mobile-sort-label {
+    display: none;
+
+    @media (max-width: 1024px) {
+        display: inline;
+        margin-left: auto;
+    }
+}
+
+.mobile-sort-dropdown {
+    display: none;
+
+    @media (max-width: 1024px) {
+        display: block;
+    }
+}
+
+.table-wrapper {
+    display: none;
+
+    @media (min-width: 1024px) {
+        display: block;
+    }
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background: #fafbfd;
+}
+
+th {
+    text-align: left;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #111827;
+    white-space: nowrap;
+    background: #f1f6fa;
+}
+
+th.sortable {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+        background-color: #f3f4f6;
+    }
+
+    &:active {
+        background-color: #e5e7eb;
+    }
+}
+
+.sort-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.sort-indicator {
+    display: inline-grid;
+    gap: 0.14rem;
+    width: 0.8rem;
+    height: 1.05rem;
+    align-content: center;
+}
+
+.sort-indicator span {
+    width: 0;
+    height: 0;
+    border-right: 0.32rem solid transparent;
+    border-left: 0.32rem solid transparent;
+}
+
+.sort-indicator span:first-child {
+    border-bottom: 0.3rem solid currentColor;
+}
+
+.sort-indicator span:last-child {
+    border-top: 0.3rem solid currentColor;
+}
+
+.sort-indicator--asc span:last-child,
+.sort-indicator--desc span:first-child {
+    opacity: 0.2;
+}
+
+.sort-indicator--asc span:first-child,
+.sort-indicator--desc span:last-child {
+    color: var(--color-accent-deep);
+}
+
+.numeric {
+    text-align: right;
+}
+
+tbody tr {
+    border-top: 1px solid #edf1f7;
+    transition: background 0.2s ease;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+td {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    color: var(--color-text);
+    vertical-align: middle;
+}
+
+.empty-holdings {
+    padding: 1.5rem;
+    color: #6b7280;
+    text-align: center;
+}
+
+.holding-ticker {
+    color: var(--color-brand-strong);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.holding-ticker:hover {
+    color: var(--color-accent-deep);
+    text-decoration: underline;
+}
+
+.change {
+    font-weight: 600;
+}
+
+.percentage {
+    font-weight: 600;
+}
+
+.change-amount,
+.change-percent {
+    display: block;
+}
+
+.positive {
+    color: #139141;
+}
+
+.negative {
+    color: #dc2626;
+}
+
+.ticker {
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: #123f74;
+
+    button {
+        display: block;
+        width: calc(100% + 3rem);
+        margin: -0.75rem -1.5rem;
+        padding: 0.75rem 1.5rem;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover {
+            background: #f8fafc;
+        }
+
+        &:focus-visible {
+            box-shadow: inset 0 0 0 2px #2563eb;
+        }
+    }
+}
+
+// Mobile holdings card layout
+.mobile-holdings {
+    display: block;
+
+    @media (min-width: 1024px) {
+        display: none;
+    }
+}
+
+.mobile-holdings-item {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ffffff;
+    margin-bottom: 0;
+    transition: box-shadow 0.2s ease, margin-bottom 0.2s ease;
+
+    &.expanded {
+        margin-bottom: 1rem;
+    }
+
+    &:hover {
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.mobile-holdings-header {
+    padding: 0;
+}
+
+.expand-button {
+    width: 100%;
+    padding: 1rem;
+    border: none;
+    outline: none;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #111827;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: 'Source Sans 3', sans-serif;
+
+    &:hover {
+        background: #f3f4f6;
+    }
+
+    &:active {
+        background: #e5e7eb;
+    }
+
+    &:focus-visible {
+        box-shadow: inset 0 0 0 2px #2563eb;
+    }
+}
+
+.expand-icon {
+    display: inline-block;
+    width: 1rem;
+    text-align: center;
+    transition: transform 0.2s ease;
+}
+
+.mobile-summary-card {
+    padding: 1rem;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        max-height: 0;
+    }
+    to {
+        opacity: 1;
+        max-height: 1000px;
+    }
+}
+
+.mobile-holdings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #edf1f7;
+
+    &:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    &:hover {
+        background: #f8fafc;
+    }
+}
+
+.mobile-ticker-button {
+    width: 100%;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+
+    &:hover {
+        background: #f8fafc;
+    }
+
+    &:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: -2px;
+    }
+}
+
+.mobile-holdings-label {
+    font-weight: 600;
+    color: #6b7280;
+    font-size: 0.85rem;
+    min-width: 100px;
+    flex-shrink: 0;
+}
+
+.mobile-holdings-value {
+    text-align: right;
+    font-size: 0.95rem;
+    color: #111827;
+    font-weight: 500;
+
+    &.positive {
+        color: #139141;
+    }
+
+    &.negative {
+        color: #dc2626;
+    }
+}
+
+.mobile-change-value {
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 0.35rem;
+    min-width: 0;
+
+    .change-amount,
+    .change-percent {
+        display: inline;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 360px) {
+    .mobile-change-value {
+        flex-wrap: wrap;
+        column-gap: 0.25rem;
+        row-gap: 0.1rem;
+    }
+}
+
+.mobile-holdings-value.company-name {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #123f74;
+}
+
+.load-more-btn {
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, #033d6c, #0b5ca5);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+
+    &:hover {
+        background: #033661;
+        box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+        transform: translateY(-1px);
+    }
+
+    &:active {
+        transform: translateY(0);
+        box-shadow: 0 1px 2px rgba(59, 130, 246, 0.2);
+    }
+
+    @media (max-width: 1024px) {
+        padding: 0.6rem 1rem;
+        font-size: 0.85rem;
+        width: 100%;
+    }
+}

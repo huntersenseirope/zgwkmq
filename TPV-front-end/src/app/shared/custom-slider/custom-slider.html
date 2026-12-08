@@ -1,0 +1,24 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+<div 
+  class="slider-track" 
+  [class.active-right]="value === rightValue"
+  [style.width]="'110%'"
+  (click)="toggle()"
+  tabindex="0"
+  (keydown.space)="$event.preventDefault(); toggle()"
+  (keydown.enter)="toggle()"
+  role="switch"
+  [attr.aria-checked]="value === rightValue"
+>
+  <div 
+    class="slider-thumb"
+    [style.background-color]="currentColor"
+  >
+    <span class="thumb-label">
+      {{ value === leftValue ? leftLabel : rightLabel }}
+    </span>
+  </div>
+
+  <div class="track-side">{{ leftLabel }}</div>
+  <div class="track-side">{{ rightLabel }}</div>
+</div>

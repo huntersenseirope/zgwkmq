@@ -1,0 +1,171 @@
+<div class="holdings-card">
+    <div class="card-header">
+        <h2>Holdings</h2>
+        <label for="mobile-sort" class="mobile-sort-label">Sort by:</label>
+        <select #sortSelect id="mobile-sort" class="mobile-sort-dropdown" (change)="onSortChange(sortSelect.value)">
+            <option value="">Default Order</option>
+            <option value="ticker">Ticker</option>
+            <option value="companyName">Name</option>
+            <option value="assetType">Asset Type</option>
+            <option value="shares">Shares</option>
+            <option value="price">Current Price</option>
+            <option value="marketValue">Market Value</option>
+            <option value="totalChange">Total Gain/Loss</option>
+            <option value="dailyChange">Day Change</option>
+        </select>
+    </div>
+
+    <!-- Desktop Table View -->
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th class="sortable">
+                        <button class="sort-trigger" type="button" (click)="toggleSort('ticker')" [attr.aria-label]="'Sort holdings by ticker'">
+                            Ticker
+                            <span class="sort-indicator" [class.sort-indicator--asc]="getSortState('ticker') === 'asc'" [class.sort-indicator--desc]="getSortState('ticker') === 'desc'" aria-hidden="true"><span></span><span></span></span>
+                        </button>
+                    </th>
+                    <th class="sortable">
+                        <button class="sort-trigger" type="button" (click)="toggleSort('companyName')" [attr.aria-label]="'Sort holdings by company'">
+                            Company
+                            <span class="sort-indicator" [class.sort-indicator--asc]="getSortState('companyName') === 'asc'" [class.sort-indicator--desc]="getSortState('companyName') === 'desc'" aria-hidden="true"><span></span><span></span></span>
+                        </button>
+                    </th>
+                    <th class="sortable">
+                        <button class="sort-trigger" type="button" (click)="toggleSort('assetType')" [attr.aria-label]="'Sort holdings by asset type'">
+                            Asset Type
+                            <span class="sort-indicator" [class.sort-indicator--asc]="getSortState('assetType') === 'asc'" [class.sort-indicator--desc]="getSortState('assetType') === 'desc'" aria-hidden="true"><span></span><span></span></span>
+                        </button>
+                    </th>
+                    <th class="numeric sortable">
+                        <button class="sort-trigger" type="button" (click)="toggleSort('shares')" [attr.aria-label]="'Sort holdings by shares'">
+                            Shares
+                            <span class="sort-indicator" [class.sort-indicator--asc]="getSortState('shares') === 'asc'" [class.sort-indicator--desc]="getSortState('shares') === 'desc'" aria-hidden="true"><span></span><span></span></span>
+                        </button>
+                    </th>
+                    <th class="numeric sortable">
+                        <button class="sort-trigger" type="button" (click)="toggleSort('price')" [attr.aria-label]="'Sort holdings by price'">
+                            Current Price
+                            <span class="sort-indicator" [class.sort-indicator--asc]="getSortState('price') === 'asc'" [class.sort-indicator--desc]="getSortState('price') === 'desc'" aria-hidden="true"><span></span><span></span></span>
+                        </button>
+                    </th>
+                    <th class="numeric sortable">
+                        <button class="sort-trigger" type="button" (click)="toggleSort('marketValue')" [attr.aria-label]="'Sort holdings by market value'">
+                            Market value
+                            <span class="sort-indicator" [class.sort-indicator--asc]="getSortState('marketValue') === 'asc'" [class.sort-indicator--desc]="getSortState('marketValue') === 'desc'" aria-hidden="true"><span></span><span></span></span>
+                        </button>
+                    </th>
+                    <th class="numeric sortable">
+                        <button class="sort-trigger" type="button" (click)="toggleSort('totalChange')" [attr.aria-label]="'Sort holdings by total gains or loss'">
+                            Total Gain/Loss
+                            <span class="sort-indicator" [class.sort-indicator--asc]="getSortState('totalChange') === 'asc'" [class.sort-indicator--desc]="getSortState('totalChange') === 'desc'" aria-hidden="true"><span></span><span></span></span>
+                        </button>
+                    </th>
+                    <th class="numeric sortable">
+                        <button class="sort-trigger" type="button" (click)="toggleSort('dailyChange')" [attr.aria-label]="'Sort holdings by daily gains or loss'">
+                            Day Change
+                            <span class="sort-indicator" [class.sort-indicator--asc]="getSortState('dailyChange') === 'asc'" [class.sort-indicator--desc]="getSortState('dailyChange') === 'desc'" aria-hidden="true"><span></span><span></span></span>
+                        </button>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngIf="displayedHoldings.length === 0">
+                    <td class="empty-holdings" colspan="8">No holdings</td>
+                </tr>
+                <tr *ngFor="let holding of displayedHoldings">
+                    <td data-label="Ticker">
+                        <a class="holding-ticker" [routerLink]="['/explore-assets']" [queryParams]="{ ticker: holding.ticker }">{{ holding.ticker }}</a>
+                    </td>
+                    <td data-label="Company">{{ holding.companyName || 'N/A' }}</td>
+                    <td data-label="Asset Type">{{ holding.assetType ? (holding.assetType | titlecase) : 'N/A' }}</td>
+                    <td class="numeric" data-label="Shares">{{ holding.numShares }}</td>
+                    <td class="numeric" data-label="Current Price">{{ holding.price !== undefined ? (holding.price | currency : holding.currency) : 'N/A' }}</td>
+                    <td class="numeric" data-label="Market Value">{{ holding.marketValue !== undefined ? (holding.marketValue | currency : holding.currency) : 'N/A' }}</td>
+                    <td class="numeric change" data-label="Total Gain/Loss" [class.positive]="(holding.gainLoss ?? 0) > 0" [class.negative]="(holding.gainLoss ?? 0) < 0">
+                        <ng-container *ngIf="holding.gainLoss !== undefined; else unavailableGainLoss">
+                            <span class="change-amount">{{ holding.gainLoss > 0 ? '▲' : '▼' }}{{ holding.gainLoss > 0 ? '+' : '' }}{{ holding.gainLoss | currency : holding.currency }}</span>
+                            <span class="change-percent" *ngIf="holding.gainLossPercent !== undefined">({{ holding.gainLossPercent | number:'1.2-2' }}%)</span>
+                        </ng-container>
+                        <ng-template #unavailableGainLoss>N/A</ng-template>
+                    </td>
+                    <td class="numeric" data-label="Day Change" [class.positive]="(holding.dailyChangePercent ?? 0) > 0" [class.negative]="(holding.dailyChangePercent ?? 0) < 0">
+                        <ng-container *ngIf="holding.dailyChangePercent !== undefined">
+                            <span class="change-amount">{{ holding.dailyChangePercent > 0 ? '▲' : holding.dailyChangePercent < 0 ? '▼' : '' }}{{ holding.change | currency : holding.currency }}</span>
+                            <span class="change-percent">({{ holding.dailyChangePercent | number:'1.2-2' }}%)</span>
+                        </ng-container>
+                        <span *ngIf="holding.dailyChangePercent === undefined">N/A</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Mobile Card View -->
+    <div class="mobile-holdings">
+        <p class="empty-holdings" *ngIf="displayedHoldings.length === 0">No holdings</p>
+        <div class="mobile-holdings-item" *ngFor="let holding of displayedHoldings" [class.expanded]="isExpanded(holding.ticker)">
+            <div class="mobile-holdings-header">
+                <button
+                    type="button"
+                    (click)="toggleExpand(holding.ticker)"
+                    class="expand-button"
+                >
+                    <span class="expand-icon">{{ isExpanded(holding.ticker) ? '▼' : '▶' }}</span>
+                    {{ holding.companyName ? holding.companyName + ' ' : '' }}<a class="holding-ticker" [routerLink]="['/explore-assets']" [queryParams]="{ ticker: holding.ticker }">({{ holding.ticker }})</a>
+                </button>
+            </div>
+            <div class="mobile-summary-card" *ngIf="isExpanded(holding.ticker)">
+                <div class="mobile-holdings-row">
+                    <span class="mobile-holdings-label">Ticker</span>
+                    <span class="mobile-holdings-value company-name">{{ holding.ticker }}</span>
+                </div>
+                <div class="mobile-holdings-row" *ngIf="holding.companyName">
+                    <span class="mobile-holdings-label">Company</span>
+                    <span class="mobile-holdings-value">{{ holding.companyName }}</span>
+                </div>
+                <div class="mobile-holdings-row" *ngIf="holding.assetType">
+                    <span class="mobile-holdings-label">Asset Type</span>
+                    <span class="mobile-holdings-value">{{ holding.assetType | titlecase }}</span>
+                </div>
+                <div class="mobile-holdings-row">
+                    <span class="mobile-holdings-label">Shares</span>
+                    <span class="mobile-holdings-value">{{ holding.numShares }}</span>
+                </div>
+                <div class="mobile-holdings-row" *ngIf="holding.price !== undefined">
+                    <span class="mobile-holdings-label">Current Price</span>
+                    <span class="mobile-holdings-value">{{ holding.price | currency : holding.currency }}</span>
+                </div>
+                <div class="mobile-holdings-row" *ngIf="holding.marketValue !== undefined">
+                    <span class="mobile-holdings-label">Market Value</span>
+                    <span class="mobile-holdings-value">{{ holding.marketValue | currency : holding.currency }}</span>
+                </div>
+                <div class="mobile-holdings-row" *ngIf="holding.gainLoss !== undefined">
+                    <span class="mobile-holdings-label">Total Gain/Loss</span>
+                    <span class="mobile-holdings-value mobile-change-value" [class.positive]="(holding.gainLoss ?? 0) > 0" [class.negative]="(holding.gainLoss ?? 0) < 0">
+                        <span class="change-amount">{{ holding.gainLoss > 0 ? '▲' : '▼' }}{{ holding.gainLoss > 0 ? '+' : '' }}{{ holding.gainLoss | currency : holding.currency }}</span>
+                        <span class="change-percent" *ngIf="holding.gainLossPercent !== undefined">({{ holding.gainLossPercent | number:'1.2-2' }}%)</span>
+                    </span>
+                </div>
+                <div class="mobile-holdings-row" *ngIf="holding.dailyChangePercent !== undefined">
+                    <span class="mobile-holdings-label">Day Change</span>
+                    <span class="mobile-holdings-value mobile-change-value" [class.positive]="holding.dailyChangePercent > 0" [class.negative]="holding.dailyChangePercent < 0">
+                        <span class="change-amount">{{ holding.dailyChangePercent > 0 ? '▲' : holding.dailyChangePercent < 0 ? '▼' : '' }}{{ holding.change | currency : holding.currency }}</span>
+                        <span class="change-percent">({{ holding.dailyChangePercent | number:'1.2-2' }}%)</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-footer">
+        <button 
+            *ngIf="hasMoreHoldings" 
+            class="load-more-btn"
+            (click)="loadMore()"
+        >
+            Load More
+        </button>
+    </div>
+</div>

@@ -1,0 +1,106 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+<section class="trade-page">
+	<app-page-header
+		eyebrow="Trading"
+		title="Execute a trade"
+	>
+		<app-market-status />
+	</app-page-header>
+	<div class="assets-discovery-row">
+	<section class="assets-search-panel command-panel">
+		<div class="assets-search-copy">
+			<p class="assets-eyebrow">Find an asset</p>
+			<h2>Search by ticker</h2>
+		</div>
+		<app-custom-slider
+			class="market-type-slider"
+			[leftValue]="'equity'"
+			[rightValue]="'crypto'"
+			leftLabel="Equities"
+			rightLabel="Crypto"
+			[value]="marketType"
+			[leftColor]="'#07253e'"
+			[rightColor]="'#0b3558'"
+			(valueChange)="setMarketType($event)"
+		></app-custom-slider>
+		<form class="assets-search-form" (ngSubmit)="submitSearch()">
+			<label class="sr-only" for="trade-ticker-input">Ticker</label>
+			<span class="material-icons-outlined search-icon" aria-hidden="true">search</span>
+			<input class="field-control" id="trade-ticker-input" name="ticker" [(ngModel)]="searchTicker" type="text" autocomplete="off" />
+				<ng-container *ngIf="marketType === 'crypto'">
+					<span class="ticker-quote-separator">:</span>
+					<input class="field-control ticker-currency-input" name="currency" [(ngModel)]="cryptoCurrency" type="text" placeholder="USD" maxlength="3" autocomplete="off" />
+				</ng-container>
+			<button class="ticker-search-button" type="submit"><span class="material-icons-outlined" aria-hidden="true">search</span>Search</button>
+		</form>
+		<p *ngIf="searchError" class="assets-search-error">{{ searchError }}</p>
+	</section>
+
+	<app-trending-symbols-panel
+		(exploreTicker)="exploreTrendingTicker($event)"
+		(tradeTicker)="selectPopular($event)"
+	></app-trending-symbols-panel>
+	</div>
+
+	<app-asset-result class="hidden" [ticker]="activeTicker" [autoOpenTrade]="autoOpenTrade" (tradeButtonClicked)="onAssetLoaded($event)" (tickerNotFound)="onTickerNotFound($event)"></app-asset-result>
+
+	<ng-container *ngIf="activeTicker">
+		<ng-container *ngIf="assetDetails() as details">
+			<div class="trade-workspace">
+				<div class="stock-info-compact">
+					<a
+						class="asset-details-link"
+						[routerLink]="['/explore-assets']"
+						[queryParams]="{ ticker: details.symbol }"
+					>
+						<span class="material-icons-outlined" aria-hidden="true">open_in_new</span>
+						View more details
+					</a>
+					<div class="stock-identity">
+						<div class="info-badge">{{ details.symbol }}</div>
+						<div>
+							<h2 class="info-company">{{ details.asset.name }}</h2>
+							<p class="info-exchange">{{ details.asset.exchange }} · {{ details.quote.currency }}</p>
+						</div>
+					</div>
+					
+					<div class="info-price-section">
+						<div class="info-price">{{ details.quote.price | currency:details.quote.currency:'symbol':'1.2-2' }}</div>
+						<div class="info-change" [class.positive]="details.quote.change > 0" [class.negative]="details.quote.change < 0">
+							{{ details.quote.change > 0 ? '+' : '' }}{{ details.quote.change | currency:details.quote.currency:'symbol':'1.2-2' }}
+							<span>({{ details.quote.changePercent > 0 ? '+' : '' }}{{ details.quote.changePercent | number:'1.2-2' }}%)</span>
+						</div>
+					</div>
+
+					<div class="quote-stats">
+						<div><span>Bid</span><strong>{{ details.quote.bid | currency:details.quote.currency:'symbol':'1.2-2' }}</strong></div>
+						<div><span>Ask</span><strong>{{ details.quote.ask | currency:details.quote.currency:'symbol':'1.2-2' }}</strong></div>
+						<div><span>Previous close</span><strong>{{ details.quote.previousClose | currency:details.quote.currency:'symbol':'1.2-2' }}</strong></div>
+					</div>
+					<div class="quote-context">
+						<span><strong>Spread</strong> {{ (details.quote.ask - details.quote.bid) | currency:details.quote.currency:'symbol':'1.2-2' }}</span>
+						<span><strong>State</strong> {{ details.quote.marketState }}</span>
+						<span><strong>As of</strong> {{ details.quote.asOf | date:'shortTime' }}</span>
+					</div>
+
+					<div class="position-card">
+						<div class="position-icon"><span class="material-icons-outlined">description</span></div>
+						<div>
+							<span class="position-label">Your Position</span>
+							<strong>{{ sharesOwned() | number:'1.0-4' }} shares</strong>
+							<small>{{ sharesOwned() > 0 ? 'Current holding' : 'No current position' }}</small>
+						</div>
+					</div>
+				</div>
+
+				<div class="order-card">
+					<app-trade-form-selector [ticker]="details.symbol" [assetDetails]="details" (positionChanged)="onPositionChanged($event)"></app-trade-form-selector>
+				</div>
+			</div>
+		</ng-container>
+	</ng-container>
+</section>
+
+@if (showFrozenAccountModal) {
+	<app-frozen-account-modal action="place a trade" (dismissed)="showFrozenAccountModal = false" />
+}

@@ -1,0 +1,35 @@
+.manage-cash-page {
+    display: grid;
+    align-content: start;
+    gap: 2rem;
+    min-height: calc(100vh - 72px);
+    padding: 1.5rem clamp(1rem, 2vw, 2rem) 2rem;
+    background:
+        radial-gradient(circle at 86% 0%, rgba(85, 196, 189, 0.11), transparent 30%),
+        linear-gradient(180deg, var(--color-page-start) 0%, var(--color-page) 100%);
+}
+
+.manage-cash-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(1rem, 2vw, 1.5rem);
+    align-items: start;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.manage-cash-column {
+    min-width: 0;
+}
+
+app-cash-balance,
+app-forex-container {
+    display: block;
+    min-width: 0;
+}
+
+@media (max-width: 960px) {
+    .manage-cash-content {
+        grid-template-columns: 1fr;
+    }
+}

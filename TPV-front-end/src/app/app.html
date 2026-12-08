@@ -1,0 +1,29 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+@if (messageService.message(); as message) {
+	<div class="message-banner message-banner--{{ message.type }}" [attr.role]="message.type === 'error' ? 'alert' : 'status'" aria-live="polite">
+		<div class="message-banner__panel">
+			<div class="message-banner__content">
+				<strong>
+					@switch (message.type) {
+						@case ('success') {
+							Success
+						}
+						@case ('info') {
+							Notice
+						}
+						@default {
+							Error
+						}
+					}
+				</strong>
+				<span>{{ message.text }}</span>
+			</div>
+			<button type="button" class="message-banner__dismiss" (click)="messageService.clearMessage()">
+				Dismiss
+			</button>
+		</div>
+	</div>
+}
+
+
+<router-outlet />
